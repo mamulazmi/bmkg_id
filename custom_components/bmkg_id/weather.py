@@ -30,9 +30,9 @@ BMKG_CONDITION_MAP: dict[int, str] = {
     2: "partlycloudy",
     3: "cloudy",
     4: "cloudy",
-    5: "fog",
-    10: "exceptional",
-    45: "fog",
+    5: "fog",      # Udara Kabur (haze)
+    10: "fog",     # Asap (smoke) — no HA smoke condition; fog is closest
+    45: "fog",     # Kabut (fog)
     60: "rainy",
     61: "rainy",
     63: "pouring",
@@ -73,7 +73,9 @@ class BmkgWeatherEntity(BmkgEntity, WeatherEntity):
     def condition(self) -> str | None:
         """Return HA condition string mapped from BMKG weather code."""
         code = (self.coordinator.data.get("current") or {}).get("weather")
-        return BMKG_CONDITION_MAP.get(code)
+        if code is None:
+            return None
+        return BMKG_CONDITION_MAP.get(code, "exceptional")
 
     @property
     def native_temperature(self) -> float | None:
@@ -110,7 +112,7 @@ class BmkgWeatherEntity(BmkgEntity, WeatherEntity):
         result = [
             Forecast(
                 datetime=f.get("datetime", ""),
-                condition=BMKG_CONDITION_MAP.get(f.get("weather")),
+                condition=BMKG_CONDITION_MAP.get(f.get("weather"), "exceptional") if f.get("weather") is not None else None,
                 native_temperature=f.get("t"),
                 humidity=f.get("hu"),
                 native_precipitation=f.get("tp"),
