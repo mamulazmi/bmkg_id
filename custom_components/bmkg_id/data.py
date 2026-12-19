@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .api import BmkgApiClient, BmkgEarthquakeApiClient, BmkgNowcastApiClient
     from .coordinator import BmkgDataUpdateCoordinator
     from .earthquake_coordinator import BmkgEarthquakeCoordinator
+    from .live_earthquake import BmkgLiveEarthquakeCoordinator
     from .nowcast_coordinator import BmkgNowcastCoordinator
 
 type BmkgConfigEntry = ConfigEntry[BmkgData]
@@ -26,3 +27,4 @@ class BmkgData:
     earthquake_coordinator: BmkgEarthquakeCoordinator
     nowcast_client: BmkgNowcastApiClient
     nowcast_coordinator: BmkgNowcastCoordinator
+    live_earthquake_coordinator: BmkgLiveEarthquakeCoordinator

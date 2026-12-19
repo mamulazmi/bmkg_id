@@ -12,6 +12,7 @@ from .const import CONF_ADM4, CONF_NOWCAST_LANGUAGE, DEFAULT_NOWCAST_LANGUAGE, D
 from .coordinator import BmkgDataUpdateCoordinator
 from .data import BmkgData
 from .earthquake_coordinator import BmkgEarthquakeCoordinator
+from .live_earthquake import BmkgLiveEarthquakeCoordinator
 from .nowcast_coordinator import BmkgNowcastCoordinator
 
 if TYPE_CHECKING:
@@ -32,6 +33,7 @@ async def async_setup_entry(
     coordinator = BmkgDataUpdateCoordinator(hass=hass)
     earthquake_coordinator = BmkgEarthquakeCoordinator(hass=hass)
     nowcast_coordinator = BmkgNowcastCoordinator(hass=hass)
+    live_earthquake_coordinator = BmkgLiveEarthquakeCoordinator(hass=hass, entry=entry, session=session)
 
     entry.runtime_data = BmkgData(
         client=BmkgApiClient(adm4=entry.data[CONF_ADM4], session=session),
@@ -43,6 +45,7 @@ async def async_setup_entry(
             language=entry.options.get(CONF_NOWCAST_LANGUAGE, DEFAULT_NOWCAST_LANGUAGE),
         ),
         nowcast_coordinator=nowcast_coordinator,
+        live_earthquake_coordinator=live_earthquake_coordinator,
     )
 
     coordinator.config_entry = entry
@@ -53,6 +56,8 @@ async def async_setup_entry(
     await coordinator.async_config_entry_first_refresh()
     await earthquake_coordinator.async_config_entry_first_refresh()
     await nowcast_coordinator.async_config_entry_first_refresh()
+    # Extra feed: when it is down only its own sensors are unavailable, the rest still loads
+    await live_earthquake_coordinator.async_refresh()
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))

@@ -77,6 +77,7 @@ class TestWeatherCoordinator:
             earthquake_coordinator=MagicMock(spec=BmkgEarthquakeCoordinator),
             nowcast_client=MagicMock(spec=BmkgNowcastApiClient),
             nowcast_coordinator=MagicMock(spec=BmkgNowcastCoordinator),
+            live_earthquake_coordinator=MagicMock(),
         )
         coordinator.config_entry = mock_config_entry
 
@@ -105,6 +106,7 @@ class TestWeatherCoordinator:
             earthquake_coordinator=MagicMock(spec=BmkgEarthquakeCoordinator),
             nowcast_client=MagicMock(spec=BmkgNowcastApiClient),
             nowcast_coordinator=MagicMock(spec=BmkgNowcastCoordinator),
+            live_earthquake_coordinator=MagicMock(),
         )
         coordinator.config_entry = mock_config_entry
 

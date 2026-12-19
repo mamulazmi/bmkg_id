@@ -8,6 +8,8 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.bmkg_id.const import (
     BMKG_API_URL,
     BMKG_EARTHQUAKE_URL,
+    BMKG_LIVE_LAST_URL,
+    BMKG_LIVE_QUAKES_URL,
     BMKG_NOWCAST_RSS_URL,
     CONF_ADM4,
     DOMAIN,
@@ -20,6 +22,8 @@ from .const import (
     MOCK_RSS_XML,
     MOCK_WEATHER_RESPONSE,
     MOCK_EARTHQUAKE_RESPONSE,
+    MOCK_LIVE_LAST,
+    MOCK_LIVE_XML,
 )
 
 
@@ -67,7 +71,14 @@ def mock_nowcast_api(aioclient_mock):
 
 
 @pytest.fixture
-def mock_all_apis(mock_weather_api, mock_earthquake_api, mock_nowcast_api):
+def mock_live_earthquake_api(aioclient_mock):
+    """Mock the InaTEWS real-time feeds."""
+    aioclient_mock.get(BMKG_LIVE_QUAKES_URL, text=MOCK_LIVE_XML)
+    aioclient_mock.get(BMKG_LIVE_LAST_URL, json=MOCK_LIVE_LAST)
+
+
+@pytest.fixture
+def mock_all_apis(mock_weather_api, mock_earthquake_api, mock_nowcast_api, mock_live_earthquake_api):
     """Mock all three BMKG APIs at once."""
 
 

@@ -152,3 +152,12 @@ MOCK_CAP_XML_MALFORMED = "NOT VALID XML <<<"
 # Simple square polygon: lat -6.0 to -7.0, lon 106.0 to 107.0
 # Inside: (-6.5, 106.5) — Outside: (-8.0, 110.0)
 MOCK_POLYGON_STR = "-6.0,106.0 -6.0,107.0 -7.0,107.0 -7.0,106.0 -6.0,106.0"
+
+MOCK_LIVE_XML = """<?xml version="1.0"?>
+<Infogempa>
+ <gempa><eventid>bmg2026b</eventid><status>confirmed</status><waktu>2026/12/19  19:39:21.564</waktu><lintang>0.55</lintang><bujur>126.14</bujur><dalam>10</dalam><mag>3.8</mag><fokal>undetermined</fokal><area>Northern Molucca Sea</area></gempa>
+ <gempa><eventid>bmg2026a</eventid><status>confirmed</status><waktu>2026/12/19  19:20:43.133</waktu><lintang>-6.5</lintang><bujur>106.9</bujur><dalam>173</dalam><mag>3.1</mag><fokal>undetermined</fokal><area>Java, Indonesia</area></gempa>
+</Infogempa>"""
+
+MOCK_LIVE_LAST = {"features": [{"properties": {"id": "bmg2026b", "time": "2026-12-19 19:39:23.656633", "mag": "3.763481",
+    "place": "Northern Molucca Sea", "status": "M", "depth": "33.96"}, "geometry": {"coordinates": ["126.16", "0.52", 1]}}]}
