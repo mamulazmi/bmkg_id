@@ -35,7 +35,7 @@ Pin gempa otomatis muncul di **Map Card**. Jumlah pin = jumlah gempa di API (bia
 
 ---
 
-## Sensor (22 sensor)
+## Sensor (27 sensor)
 
 ### Prakiraan Cuaca (9 sensor)
 | Entity ID | Satuan | Keterangan |
@@ -62,6 +62,19 @@ Pin gempa otomatis muncul di **Map Card**. Jumlah pin = jumlah gempa di API (bia
 | `sensor.bmkg_*_latest_earthquake_location` | Wilayah gempa terbaru nasional |
 | `sensor.bmkg_*_latest_earthquake_felt` | Wilayah terdampak gempa terbaru |
 
+### Gempa Live / InaTEWS (5 sensor, opsional)
+Semua gempa yang tercatat BMKG, termasuk yang kecil dan tidak dirasakan, sekitar 3 menit setelah kejadian. Ini bukan peringatan dini. Bisa dinyalakan atau dimatikan saat instalasi maupun lewat **Configure**; kalau dimatikan, sensornya dihapus.
+
+| Entity ID | Keterangan |
+|-----------|------------|
+| `sensor.bmkg_*_live_earthquake_magnitude` | Magnitudo gempa terbaru |
+| `sensor.bmkg_*_live_earthquake_location` | Wilayah gempa terbaru |
+| `sensor.bmkg_*_live_earthquake_distance` | Jarak gempa terbaru dari HA (km) |
+| `sensor.bmkg_*_live_earthquake_time` | Waktu gempa terbaru |
+| `sensor.bmkg_*_nearest_live_earthquake_distance` | Jarak gempa terdekat dalam daftar (sekitar seminggu terakhir) |
+
+Atribut `status`: `preliminary` = hasil otomatis yang belum diperiksa, `confirmed` = sudah diperiksa.
+
 ### Peringatan Dini Cuaca / Nowcast (5 sensor)
 | Entity ID | Keterangan |
 |-----------|------------|
@@ -79,6 +92,7 @@ Pin gempa otomatis muncul di **Map Card**. Jumlah pin = jumlah gempa di API (bia
 |------|-----|--------|
 | Prakiraan Cuaca | `https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4={kode}` | Setiap 3 jam |
 | Gempa Dirasakan | `https://data.bmkg.go.id/DataMKG/TEWS/gempadirasakan.json` | Setiap 5 menit |
+| Gempa Live (opsional) | `https://bmkg-content-inatews.storage.googleapis.com/live30event.xml` dan `lastQL.json` | Setiap 1 menit |
 | Peringatan Dini (ID) | `https://www.bmkg.go.id/alerts/nowcast/id` (RSS) | Setiap 15 menit (dapat diatur) |
 | Peringatan Dini (EN) | `https://www.bmkg.go.id/alerts/nowcast/en` (RSS) | Setiap 15 menit (dapat diatur) |
 | Detail CAP | `https://www.bmkg.go.id/alerts/nowcast/{lang}/{kode}_alert.xml` | Via RSS link |
@@ -192,6 +206,7 @@ Semua opsi berikut dapat diubah kapan saja via:
 | Opsi | Keterangan | Default |
 |------|------------|---------|
 | **Kode ADM4** | Lokasi prakiraan cuaca | — |
+| **Gempa live (InaTEWS)** | Centang untuk 5 sensor gempa live | aktif |
 | **Bahasa Peringatan Dini** | `id` (Indonesia) atau `en` (English) untuk nowcast alert | `id` |
 | **Interval Update Peringatan** | Frekuensi polling nowcast (10–60 menit, step 5) | 15 menit |
 
@@ -328,6 +343,7 @@ custom_components/bmkg_id/
 ├── config_flow.py           # UI wizard + options
 ├── coordinator.py           # Polling cuaca (3 jam)
 ├── earthquake_coordinator.py # Polling gempa (5 menit)
+├── live_earthquake.py       # Gempa live InaTEWS: polling (1 menit) + sensor
 ├── nowcast_coordinator.py   # Polling peringatan (15 menit) + CAP cache
 ├── api.py                   # HTTP clients (cuaca, gempa, nowcast/RSS/CAP XML)
 ├── const.py                 # Konstanta dan URL

@@ -27,4 +27,4 @@ class BmkgData:
     earthquake_coordinator: BmkgEarthquakeCoordinator
     nowcast_client: BmkgNowcastApiClient
     nowcast_coordinator: BmkgNowcastCoordinator
-    live_earthquake_coordinator: BmkgLiveEarthquakeCoordinator
+    live_earthquake_coordinator: BmkgLiveEarthquakeCoordinator | None  # None = live feed switched off

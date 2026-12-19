@@ -5,7 +5,11 @@
         "title": "BMKG Weather Setup",
         "description": "Enter your area's ADM4 administrative code from BMKG.\nExample: {example_adm4}",
         "data": {
-          "adm4": "ADM4 Code"
+          "adm4": "ADM4 Code",
+          "live_earthquakes": "Live earthquakes (InaTEWS)"
+        },
+        "data_description": {
+          "live_earthquakes": "Adds 5 sensors for every earthquake BMKG locates, small ones included, about 3 minutes after it. Checked every minute. Unticking removes these sensors; the felt-earthquake sensors stay."
         }
       }
     },
@@ -24,7 +28,11 @@
         "data": {
           "adm4": "ADM4 Code",
           "nowcast_language": "Early Warning Alert Language",
-          "nowcast_update_interval": "Warning Update Interval (minutes)"
+          "nowcast_update_interval": "Warning Update Interval (minutes)",
+          "live_earthquakes": "Live earthquakes (InaTEWS)"
+        },
+        "data_description": {
+          "live_earthquakes": "Adds 5 sensors for every earthquake BMKG locates, small ones included, about 3 minutes after it. Checked every minute. Unticking removes these sensors; the felt-earthquake sensors stay."
         }
       }
     },

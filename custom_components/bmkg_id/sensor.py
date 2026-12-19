@@ -28,7 +28,11 @@ from .earthquake_sensor import (
     BmkgEarthquakeSensor,
 )
 from .entity import BmkgEntity
-from .live_earthquake import LIVE_EARTHQUAKE_SENSOR_DESCRIPTIONS, BmkgLiveEarthquakeSensor
+from .live_earthquake import (
+    LIVE_EARTHQUAKE_SENSOR_DESCRIPTIONS,
+    BmkgLiveEarthquakeSensor,
+    remove_live_entities,
+)
 from .nowcast_sensor import NOWCAST_SENSOR_DESCRIPTIONS, BmkgNowcastSensor
 
 if TYPE_CHECKING:
@@ -150,14 +154,15 @@ async def async_setup_entry(
         for desc in NOWCAST_SENSOR_DESCRIPTIONS
     ]
 
-    live_entities = [
-        BmkgLiveEarthquakeSensor(
-            coordinator=entry.runtime_data.live_earthquake_coordinator,
-            description=desc,
-            adm4=adm4,
-        )
-        for desc in LIVE_EARTHQUAKE_SENSOR_DESCRIPTIONS
-    ]
+    live_coordinator = entry.runtime_data.live_earthquake_coordinator
+    live_entities = []
+    if live_coordinator:
+        live_entities = [
+            BmkgLiveEarthquakeSensor(coordinator=live_coordinator, description=desc, adm4=adm4)
+            for desc in LIVE_EARTHQUAKE_SENSOR_DESCRIPTIONS
+        ]
+    else:
+        remove_live_entities(hass, adm4)
 
     async_add_entities(weather_entities + earthquake_entities + nowcast_entities + live_entities)
 

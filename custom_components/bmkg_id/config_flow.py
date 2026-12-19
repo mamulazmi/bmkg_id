@@ -12,8 +12,10 @@ from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from .api import BmkgApiClient, BmkgApiClientCommunicationError, BmkgApiClientError
 from .const import (
     CONF_ADM4,
+    CONF_LIVE_EARTHQUAKES,
     CONF_NOWCAST_INTERVAL,
     CONF_NOWCAST_LANGUAGE,
+    DEFAULT_LIVE_EARTHQUAKES,
     DEFAULT_NOWCAST_LANGUAGE,
     DEFAULT_NOWCAST_UPDATE_INTERVAL_MINUTES,
     DOMAIN,
@@ -27,6 +29,7 @@ STEP_USER_SCHEMA = vol.Schema(
         vol.Required(CONF_ADM4): selector.TextSelector(
             selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)
         ),
+        vol.Required(CONF_LIVE_EARTHQUAKES, default=DEFAULT_LIVE_EARTHQUAKES): selector.BooleanSelector(),
     }
 )
 
@@ -63,11 +66,13 @@ class BmkgConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(
                     title=f"BMKG {desa}",
                     data={CONF_ADM4: adm4},
+                    options={CONF_LIVE_EARTHQUAKES: user_input[CONF_LIVE_EARTHQUAKES]},
                 )
 
         return self.async_show_form(
             step_id="user",
-            data_schema=STEP_USER_SCHEMA,
+            # keep what was typed and ticked when an error brings the form back
+            data_schema=self.add_suggested_values_to_schema(STEP_USER_SCHEMA, user_input),
             errors=errors,
             description_placeholders={
                 "example_adm4": "63.71.04.1006",
@@ -117,9 +122,11 @@ class BmkgOptionsFlow(config_entries.OptionsFlow):
                 return self.async_create_entry(title="", data={
                     CONF_NOWCAST_LANGUAGE: user_input.get(CONF_NOWCAST_LANGUAGE, DEFAULT_NOWCAST_LANGUAGE),
                     CONF_NOWCAST_INTERVAL: user_input.get(CONF_NOWCAST_INTERVAL, DEFAULT_NOWCAST_UPDATE_INTERVAL_MINUTES),
+                    CONF_LIVE_EARTHQUAKES: user_input[CONF_LIVE_EARTHQUAKES],
                 })
 
         current_language = self._config_entry.options.get(CONF_NOWCAST_LANGUAGE, DEFAULT_NOWCAST_LANGUAGE)
+        current_live = self._config_entry.options.get(CONF_LIVE_EARTHQUAKES, DEFAULT_LIVE_EARTHQUAKES)
         current_interval = self._config_entry.options.get(CONF_NOWCAST_INTERVAL, DEFAULT_NOWCAST_UPDATE_INTERVAL_MINUTES)
 
         return self.async_show_form(
@@ -129,6 +136,7 @@ class BmkgOptionsFlow(config_entries.OptionsFlow):
                     vol.Required(CONF_ADM4, default=current_adm4): selector.TextSelector(
                         selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)
                     ),
+                    vol.Required(CONF_LIVE_EARTHQUAKES, default=current_live): selector.BooleanSelector(),
                     vol.Optional(CONF_NOWCAST_LANGUAGE, default=current_language): selector.SelectSelector(
                         selector.SelectSelectorConfig(
                             options=["id", "en"],

@@ -6,13 +6,14 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from homeassistant import config_entries
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.bmkg_id.api import (
     BmkgApiClientCommunicationError,
     BmkgApiClientError,
 )
-from custom_components.bmkg_id.const import CONF_ADM4, DOMAIN
+from custom_components.bmkg_id.const import CONF_ADM4, CONF_LIVE_EARTHQUAKES, DOMAIN
 
 from .const import MOCK_ADM4, MOCK_WEATHER_RESPONSE
 
@@ -92,6 +93,31 @@ class TestConfigFlowUserStep:
         )
         assert result["type"] == "abort"
         assert result["reason"] == "already_configured"
+
+
+class TestLiveEarthquakeChoice:
+    @pytest.mark.parametrize(("ticked", "stored"), [({}, True), ({CONF_LIVE_EARTHQUAKES: True}, True), ({CONF_LIVE_EARTHQUAKES: False}, False)])
+    async def test_setup_wizard_stores_the_choice(self, hass, mock_api_client, ticked, stored):
+        with patch("custom_components.bmkg_id.async_setup_entry", return_value=True):
+            result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+            result = await hass.config_entries.flow.async_configure(result["flow_id"], user_input={CONF_ADM4: MOCK_ADM4, **ticked})
+            await hass.async_block_till_done()
+        assert result["type"] == "create_entry"
+        assert result["options"] == {CONF_LIVE_EARTHQUAKES: stored}
+
+    async def test_configure_switches_it_off_and_on(self, hass, mock_api_client, setup_integration):
+        sensor = "sensor.bmkg_gambir_live_earthquake_magnitude"
+        assert hass.states.get(sensor) is not None  # entries from before the option have it on
+        for live in (False, True):
+            result = await hass.config_entries.options.async_init(setup_integration.entry_id)
+            result = await hass.config_entries.options.async_configure(
+                result["flow_id"], user_input={CONF_ADM4: MOCK_ADM4, CONF_LIVE_EARTHQUAKES: live}
+            )
+            await hass.async_block_till_done()
+            assert result["type"] == "create_entry"
+            assert (hass.states.get(sensor) is not None) is live
+            assert (er.async_get(hass).async_get(sensor) is not None) is live
+            assert hass.states.get("sensor.bmkg_gambir_latest_earthquake_magnitude") is not None
 
 
 class TestOptionsFlow:

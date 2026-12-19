@@ -10,6 +10,8 @@ ATTRIBUTION = "Data provided by BMKG (Badan Meteorologi, Klimatologi, dan Geofis
 CONF_ADM4 = "adm4"
 CONF_NOWCAST_LANGUAGE = "nowcast_language"
 CONF_NOWCAST_INTERVAL = "nowcast_update_interval"
+CONF_LIVE_EARTHQUAKES = "live_earthquakes"
+DEFAULT_LIVE_EARTHQUAKES = True
 
 DEFAULT_UPDATE_INTERVAL_HOURS = 3
 CURRENT_REFRESH_MINUTES = 15  # how often "current" moves to the nearest 3-hourly entry (no API call)

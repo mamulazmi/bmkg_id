@@ -5,7 +5,11 @@
         "title": "Pengaturan BMKG Weather",
         "description": "Masukkan kode administrasi ADM4 dari BMKG untuk wilayah Anda.\nContoh: {example_adm4}",
         "data": {
-          "adm4": "Kode ADM4"
+          "adm4": "Kode ADM4",
+          "live_earthquakes": "Gempa live (InaTEWS)"
+        },
+        "data_description": {
+          "live_earthquakes": "Menambah 5 sensor untuk semua gempa yang tercatat BMKG, termasuk yang kecil, sekitar 3 menit setelah kejadian. Dicek tiap menit. Kalau tidak dicentang, sensor ini dihapus; sensor gempa dirasakan tetap ada."
         }
       }
     },
@@ -24,7 +28,11 @@
         "data": {
           "adm4": "Kode ADM4",
           "nowcast_language": "Bahasa Peringatan Dini Cuaca",
-          "nowcast_update_interval": "Interval Update Peringatan (menit)"
+          "nowcast_update_interval": "Interval Update Peringatan (menit)",
+          "live_earthquakes": "Gempa live (InaTEWS)"
+        },
+        "data_description": {
+          "live_earthquakes": "Menambah 5 sensor untuk semua gempa yang tercatat BMKG, termasuk yang kecil, sekitar 3 menit setelah kejadian. Dicek tiap menit. Kalau tidak dicentang, sensor ini dihapus; sensor gempa dirasakan tetap ada."
         }
       }
     },

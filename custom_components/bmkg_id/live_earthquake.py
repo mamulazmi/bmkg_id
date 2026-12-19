@@ -22,6 +22,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import UnitOfLength
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
@@ -182,6 +183,14 @@ LIVE_EARTHQUAKE_SENSOR_DESCRIPTIONS: tuple[BmkgLiveEarthquakeDescription, ...] =
         value=lambda q: q["distance_km"],
     ),
 )
+
+
+def remove_live_entities(hass: HomeAssistant, adm4: str) -> None:
+    """Drop the live sensors from the registry when the feed is switched off, so none stay behind as unavailable."""
+    registry = er.async_get(hass)
+    for description in LIVE_EARTHQUAKE_SENSOR_DESCRIPTIONS:
+        if entity_id := registry.async_get_entity_id("sensor", DOMAIN, f"{adm4}_eq_{description.key}"):
+            registry.async_remove(entity_id)
 
 
 class BmkgLiveEarthquakeSensor(CoordinatorEntity[BmkgLiveEarthquakeCoordinator], SensorEntity):
