@@ -69,7 +69,7 @@ Semua gempa yang tercatat BMKG, termasuk yang kecil dan tidak dirasakan, sekitar
 | `sensor.bmkg_*_live_earthquake_time` | Waktu gempa terbaru |
 | `sensor.bmkg_*_nearest_live_earthquake_distance` | Jarak gempa terdekat dalam daftar (sekitar seminggu terakhir) |
 
-Atribut `status`: `preliminary` = hasil otomatis yang belum diperiksa, `confirmed` = sudah diperiksa.
+Sensor magnitudo juga punya atribut `recent`: 10 gempa terakhir, untuk ditampilkan sebagai daftar. Atribut `status`: `preliminary` = hasil otomatis yang belum diperiksa, `confirmed` = sudah diperiksa.
 
 ### Peringatan Dini Cuaca / Nowcast (5 sensor)
 | Entity ID | Keterangan |

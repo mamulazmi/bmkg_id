@@ -46,6 +46,15 @@ if TYPE_CHECKING:
     from .data import BmkgConfigEntry
 
 
+RECENT_COUNT = 10
+
+
+def _attributes(quake: dict[str, Any]) -> dict[str, Any]:
+    """Quake as state attributes; latitude/longitude would put every sensor on Home Assistant's map."""
+    attrs = {k: v for k, v in quake.items() if k not in ("latitude", "longitude")}
+    return {**attrs, "time": quake["time"].isoformat(), "coordinates": f"{quake['latitude']},{quake['longitude']}"}
+
+
 def _quake(event_id: Any, time: str, mag: Any, depth: Any, lat: Any, lon: Any, area: Any, status: str) -> dict[str, Any]:
     """Build one quake; BMKG's times are UTC. Raises ValueError/TypeError on unusable input."""
     when = datetime.fromisoformat(" ".join(time.replace("/", "-").split())).replace(tzinfo=timezone.utc)
@@ -131,8 +140,10 @@ class BmkgLiveEarthquakeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             quake["distance_km"] = round(
                 BmkgEarthquakeApiClient.haversine_km(lat, lon, quake["latitude"], quake["longitude"])
             )
+        quakes.sort(key=lambda q: q["time"], reverse=True)
         return {
-            "latest": max(quakes, key=lambda q: q["time"]),
+            "latest": quakes[0],
+            "recent": quakes[:RECENT_COUNT],
             "nearest": min(quakes, key=lambda q: q["distance_km"]),
         }
 
@@ -199,6 +210,8 @@ class BmkgLiveEarthquakeSensor(CoordinatorEntity[BmkgLiveEarthquakeCoordinator],
     _attr_attribution = ATTRIBUTION
     _attr_has_entity_name = True
 
+    _unrecorded_attributes = frozenset({"recent"})
+
     entity_description: BmkgLiveEarthquakeDescription
 
     def __init__(
@@ -221,10 +234,8 @@ class BmkgLiveEarthquakeSensor(CoordinatorEntity[BmkgLiveEarthquakeCoordinator],
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return the whole quake; latitude/longitude attributes would put every sensor on Home Assistant's map."""
-        attrs = {k: v for k, v in self._event.items() if k not in ("latitude", "longitude")}
-        return {
-            **attrs,
-            "time": self._event["time"].isoformat(),
-            "coordinates": f"{self._event['latitude']},{self._event['longitude']}",
-        }
+        """Return the whole quake; the magnitude sensor also lists the most recent ones."""
+        attrs = _attributes(self._event)
+        if self.entity_description.key == "live_magnitude":
+            attrs["recent"] = [_attributes(q) for q in self.coordinator.data["recent"]]
+        return attrs

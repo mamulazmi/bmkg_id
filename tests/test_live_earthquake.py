@@ -65,3 +65,10 @@ async def test_nothing_is_pinned_on_the_map(hass, setup_integration):
     pinned = [s.entity_id for s in hass.states.async_all() if "latitude" in s.attributes or "longitude" in s.attributes]
     assert [e for e in pinned if not e.startswith("zone.")] == []
     assert hass.states.get(P + "live_earthquake_magnitude").attributes["coordinates"] == "0.55,126.14"
+
+
+async def test_recent_list_is_newest_first(hass, setup_integration):
+    recent = hass.states.get(P + "live_earthquake_magnitude").attributes["recent"]
+    assert [q["event_id"] for q in recent] == ["bmg2026b", "bmg2026a"]
+    assert recent[0]["time"].startswith("2026-12-19T19:39:21") and "latitude" not in recent[0]
+    assert "recent" not in hass.states.get(P + "live_earthquake_location").attributes
