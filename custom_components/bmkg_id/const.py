@@ -12,6 +12,7 @@ CONF_NOWCAST_LANGUAGE = "nowcast_language"
 CONF_NOWCAST_INTERVAL = "nowcast_update_interval"
 
 DEFAULT_UPDATE_INTERVAL_HOURS = 3
+CURRENT_REFRESH_MINUTES = 15  # how often "current" moves to the nearest 3-hourly entry (no API call)
 
 BMKG_API_URL = "https://api.bmkg.go.id/publik/prakiraan-cuaca"
 BMKG_EARTHQUAKE_URL = "https://data.bmkg.go.id/DataMKG/TEWS/gempadirasakan.json"

@@ -4,24 +4,50 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.bmkg_id.weather import BMKG_CONDITION_MAP
+from custom_components.bmkg_id.weather import condition_for
+
+
+def _entry(code, text, image="", local="2026-12-20 13:00:00"):
+    return {"weather": code, "weather_desc": text, "image": f"https://x/{image}", "local_datetime": local}
 
 
 class TestConditionMapping:
-    def test_code_1_is_partlycloudy(self):
-        assert BMKG_CONDITION_MAP[1] == "partlycloudy"
+    @pytest.mark.parametrize(
+        ("code", "text", "image", "expected"),
+        [  # code, text and icon as sent by BMKG on 2026-12-20
+            (0, "Cerah", "cerah-am.svg", "sunny"),
+            (1, "Cerah", "cerah-am.svg", "sunny"),
+            (1, "Cerah", "cerah-pm.svg", "clear-night"),
+            (2, "Cerah Berawan", "cerah berawan-am.svg", "partlycloudy"),
+            (2, "Cerah Berawan", "cerah berawan-pm.svg", "partlycloudy"),
+            (3, "Berawan", "berawan-pm.svg", "cloudy"),
+            (10, "Udara Kabur", "udara kabur.svg", "fog"),
+            (17, "Petir", "hujan petir-am.svg", "lightning"),
+            (61, "Hujan Ringan", "hujan ringan-pm.svg", "rainy"),
+            (63, "Hujan Sedang", "hujan sedang-am.svg", "rainy"),
+            (95, "Hujan Petir", "hujan petir-am.svg", "lightning-rainy"),
+        ],
+    )
+    def test_what_bmkg_sends(self, code, text, image, expected):
+        assert condition_for(_entry(code, text, image)) == expected
 
-    def test_code_0_is_sunny(self):
-        assert BMKG_CONDITION_MAP[0] == "sunny"
+    def test_text_wins_over_code(self):
+        assert condition_for(_entry(1, "Cerah Berawan")) == "partlycloudy"
+        assert condition_for(_entry(63, " hujan  LEBAT ")) == "pouring"
 
-    def test_code_63_is_pouring(self):
-        assert BMKG_CONDITION_MAP[63] == "pouring"
+    def test_code_is_the_fallback(self):
+        assert condition_for(_entry(65, "Teks Baru")) == "pouring"
+        assert condition_for(_entry(17, None)) == "lightning"
 
-    def test_code_95_is_lightning_rainy(self):
-        assert BMKG_CONDITION_MAP[95] == "lightning-rainy"
+    def test_night_from_the_hour_without_icon(self):
+        assert condition_for(_entry(0, "Cerah", local="2026-12-20 22:00:00")) == "clear-night"
+        assert condition_for(_entry(0, "Cerah", local="2026-12-20 06:00:00")) == "sunny"
+        assert condition_for(_entry(0, "Cerah", local=None)) == "sunny"
 
-    def test_unknown_code_returns_none(self):
-        assert BMKG_CONDITION_MAP.get(99) is None
+    def test_unknown_and_missing(self):
+        assert condition_for(_entry(99, "Teks Baru")) == "exceptional"
+        assert condition_for(_entry(None, None)) is None
+        assert condition_for(None) is None
 
 
 class TestWeatherEntity:
@@ -31,7 +57,7 @@ class TestWeatherEntity:
         assert state is not None
 
     async def test_condition_mapped_from_mock(self, hass, setup_integration):
-        """Mock weather=1 must map to partlycloudy."""
+        """Mock text "Cerah Berawan" must map to partlycloudy."""
         state = hass.states.get("weather.bmkg_gambir")
         assert state.state == "partlycloudy"
 

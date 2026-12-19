@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.weather import (
     Forecast,
@@ -24,22 +24,68 @@ if TYPE_CHECKING:
 
     from .data import BmkgConfigEntry
 
+# BMKG has changed what its codes mean (1 was "Cerah Berawan", since 2026 it is "Cerah"; 10 was "Asap", now
+# "Udara Kabur"), so the text decides and the code is only the fallback for a text not listed here.
+BMKG_TEXT_MAP: dict[str, str] = {
+    "cerah": "sunny",
+    "cerah berawan": "partlycloudy",
+    "berawan": "cloudy",
+    "berawan tebal": "cloudy",
+    "udara kabur": "fog",
+    "kabut": "fog",
+    "asap": "fog",  # no smoke condition in Home Assistant; fog is closest
+    "petir": "lightning",
+    "hujan ringan": "rainy",
+    "hujan lokal": "rainy",
+    "hujan sedang": "rainy",
+    "hujan lebat": "pouring",
+    "hujan petir": "lightning-rainy",
+}
+
 BMKG_CONDITION_MAP: dict[int, str] = {
     0: "sunny",
-    1: "partlycloudy",
+    1: "sunny",
     2: "partlycloudy",
     3: "cloudy",
     4: "cloudy",
-    5: "fog",      # Udara Kabur (haze)
-    10: "fog",     # Asap (smoke) — no HA smoke condition; fog is closest
-    45: "fog",     # Kabut (fog)
+    5: "fog",
+    10: "fog",
+    17: "lightning",
+    45: "fog",
     60: "rainy",
     61: "rainy",
-    63: "pouring",
+    63: "rainy",  # moderate rain; "pouring" is heavy rain
+    65: "pouring",
     80: "rainy",
     95: "lightning-rainy",
     97: "lightning-rainy",
 }
+
+
+def _is_night(entry: dict[str, Any]) -> bool:
+    """Tell night from BMKG's own icon (-am = day, -pm = night), else from the local hour."""
+    image = str(entry.get("image") or "").lower()
+    if "-pm." in image:
+        return True
+    if "-am." in image:
+        return False
+    try:
+        hour = int(str(entry.get("local_datetime"))[11:13])
+    except ValueError:
+        return False
+    return hour >= 18 or hour < 6
+
+
+def condition_for(entry: dict[str, Any] | None) -> str | None:
+    """Return the Home Assistant condition for one BMKG forecast entry."""
+    if not entry:
+        return None
+    text = " ".join(str(entry.get("weather_desc") or "").lower().split())
+    code = entry.get("weather")
+    if not text and code is None:
+        return None
+    condition = BMKG_TEXT_MAP.get(text) or BMKG_CONDITION_MAP.get(code, "exceptional")
+    return "clear-night" if condition == "sunny" and _is_night(entry) else condition
 
 
 async def async_setup_entry(
@@ -71,11 +117,8 @@ class BmkgWeatherEntity(BmkgEntity, WeatherEntity):
 
     @property
     def condition(self) -> str | None:
-        """Return HA condition string mapped from BMKG weather code."""
-        code = (self.coordinator.data.get("current") or {}).get("weather")
-        if code is None:
-            return None
-        return BMKG_CONDITION_MAP.get(code, "exceptional")
+        """Return the current HA condition."""
+        return condition_for(self.coordinator.data.get("current"))
 
     @property
     def native_temperature(self) -> float | None:
@@ -112,7 +155,7 @@ class BmkgWeatherEntity(BmkgEntity, WeatherEntity):
         result = [
             Forecast(
                 datetime=f.get("datetime", ""),
-                condition=BMKG_CONDITION_MAP.get(f.get("weather"), "exceptional") if f.get("weather") is not None else None,
+                condition=condition_for(f),
                 native_temperature=f.get("t"),
                 humidity=f.get("hu"),
                 native_precipitation=f.get("tp"),
