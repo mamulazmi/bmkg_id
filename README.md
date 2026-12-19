@@ -174,7 +174,7 @@ Metode ini cocok jika Anda mengakses file HA via **Samba**, **SSH**, atau **File
    - Klik **Submit**
    - Integrasi akan memvalidasi kode dan membuat entry baru
 
-6. Selesai! 22 sensor + 1 weather entity + pin gempa di map muncul otomatis di **Settings → Devices & Services → BMKG Weather**.
+6. Selesai! 27 sensor (22 tanpa gempa live) + 1 weather entity muncul otomatis di **Settings → Devices & Services → BMKG Weather**.
 
 ---
 
