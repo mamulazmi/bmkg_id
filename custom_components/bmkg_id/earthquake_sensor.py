@@ -11,7 +11,7 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import UnitOfLength
+from homeassistant.const import MAX_LENGTH_STATE_STATE, UnitOfLength
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -155,6 +155,9 @@ class BmkgEarthquakeSensor(CoordinatorEntity[BmkgEarthquakeCoordinator], SensorE
                 return float(val)
             except (TypeError, ValueError):
                 return val
+        # The full text stays available in the attributes
+        if isinstance(val, str) and len(val) > MAX_LENGTH_STATE_STATE:
+            return f"{val[: MAX_LENGTH_STATE_STATE - 1]}…"
         return val
 
     @property
