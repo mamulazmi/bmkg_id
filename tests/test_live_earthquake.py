@@ -59,3 +59,9 @@ async def test_feed_down_only_affects_live_sensors(hass, mock_config_entry, mock
     await hass.async_block_till_done()
     assert hass.states.get(P + "live_earthquake_magnitude").state == "unavailable"
     assert hass.states.get(P + "latest_earthquake_magnitude").state != "unavailable"
+
+
+async def test_nothing_is_pinned_on_the_map(hass, setup_integration):
+    pinned = [s.entity_id for s in hass.states.async_all() if "latitude" in s.attributes or "longitude" in s.attributes]
+    assert [e for e in pinned if not e.startswith("zone.")] == []
+    assert hass.states.get(P + "live_earthquake_magnitude").attributes["coordinates"] == "0.55,126.14"

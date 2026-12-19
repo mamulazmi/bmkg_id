@@ -221,5 +221,10 @@ class BmkgLiveEarthquakeSensor(CoordinatorEntity[BmkgLiveEarthquakeCoordinator],
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return the whole quake."""
-        return {**self._event, "time": self._event["time"].isoformat()}
+        """Return the whole quake; latitude/longitude attributes would put every sensor on Home Assistant's map."""
+        attrs = {k: v for k, v in self._event.items() if k not in ("latitude", "longitude")}
+        return {
+            **attrs,
+            "time": self._event["time"].isoformat(),
+            "coordinates": f"{self._event['latitude']},{self._event['longitude']}",
+        }

@@ -206,6 +206,4 @@ class BmkgSensor(BmkgEntity, SensorEntity):
             "kotkab": lokasi.get("kotkab"),
             "kecamatan": lokasi.get("kecamatan"),
             "desa": lokasi.get("desa"),
-            "latitude": lokasi.get("lat"),
-            "longitude": lokasi.get("lon"),
         }

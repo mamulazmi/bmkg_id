@@ -13,7 +13,6 @@ Custom integration untuk Home Assistant yang menampilkan data cuaca, gempa bumi,
 | **Prakiraan Cuaca** | Suhu, kelembapan, kecepatan & arah angin, curah hujan, tutupan awan, jarak pandang, kondisi cuaca |
 | **Weather Card** | Entity `weather.*` dengan forecast 3-jam — support weather card standar HA |
 | **Gempa Bumi** | Gempa terdekat dari lokasi HA (jarak haversine), gempa terbaru nasional, magnitudo, kedalaman, wilayah, skala MMI, shakemap |
-| **Peta Gempa** | Semua gempa muncul sebagai pin di HA Map (geo_location platform) |
 | **Peringatan Dini** | Jumlah peringatan aktif (provinsi & nasional), judul + detail CAP (severity, urgency, area) |
 
 ---
@@ -29,9 +28,6 @@ Custom integration untuk Home Assistant yang menampilkan data cuaca, gempa bumi,
 | Entity ID | Keterangan |
 |-----------|------------|
 | `binary_sensor.bmkg_*_home_in_alert_area` | `on` jika koordinat HA berada di dalam polygon area peringatan CAP aktif. Attributes: `event`, `severity`, `effective`, `expires`, `area_desc`, `web`, `cap_code` |
-
-### Geo Location (dinamis)
-Pin gempa otomatis muncul di **Map Card**. Jumlah pin = jumlah gempa di API (biasanya 15 gempa terakhir yang dirasakan). Setiap pin berisi magnitudo, kedalaman, wilayah, dan link shakemap.
 
 ---
 
@@ -229,8 +225,6 @@ provinsi: "DKI Jakarta"
 kotkab: "Kota Jakarta Pusat"
 kecamatan: "Gambir"
 desa: "Gambir"
-latitude: -6.2088
-longitude: 106.8456
 ```
 
 ### Sensor Gempa
@@ -354,7 +348,6 @@ custom_components/bmkg_id/
 ├── nowcast_sensor.py        # Sensor peringatan dini
 ├── weather.py               # WeatherEntity + BMKG condition mapping
 ├── binary_sensor.py         # Binary sensor: home in alert polygon area
-├── geo_location.py          # Geo location pins gempa di HA Map
 ├── icon.png                 # Logo integrasi (256x256)
 ├── images/
 │   ├── icon.png             # Sumber logo
